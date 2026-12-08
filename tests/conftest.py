@@ -8,6 +8,16 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _port_files_in_tmp_path(tmp_path, monkeypatch):
+    """No test writes the TestBridge port file to the machine's real /tmp.
+
+    It did: `BridgeDevice.start()` wrote /tmp/testbridge_<udid>.port, so the
+    suite left files behind and was red wherever /tmp is not writable (the
+    brain's boxed suite run, to-do 1024)."""
+    monkeypatch.setattr("iostestagents.device.bridge.PORT_FILE_DIR", tmp_path)
+
+
 @pytest.fixture
 def mock_subprocess_run():
     with patch("subprocess.run") as mock_run:

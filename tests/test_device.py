@@ -302,6 +302,15 @@ class TestBridgeDevice:
             assert mock_req.call_count == 2
             mock_popen.assert_called_once()
 
+    def test_port_file_path_matches_the_swift_runner(self, monkeypatch):
+        # The Swift side reads exactly this path (TestBridgeUITests.swift).
+        monkeypatch.undo()
+        from iostestagents.device import bridge as bridge_mod
+
+        assert bridge_mod.port_file_path("ABC-123") == Path("/tmp/testbridge_ABC-123.port")
+        swift = Path(__file__).resolve().parent.parent / "testbridge" / "TestBridgeUITests" / "TestBridgeUITests.swift"
+        assert 'let path = "/tmp/testbridge_\\(udid).port"' in swift.read_text()
+
     def test_stop_terminates_process(self):
         bridge = BridgeDevice("test-udid")
         mock_proc = MagicMock()
@@ -354,7 +363,7 @@ class TestBridgeDevice:
     @patch("iostestagents.device.bridge.time.sleep")
     def test_start_writes_port_file(self, mock_sleep, tmp_path):
         bridge = BridgeDevice("test-udid-1234", port=9000)
-        port_file = Path("/tmp/testbridge_test-udid-1234.port")
+        port_file = tmp_path / "testbridge_test-udid-1234.port"
         try:
             with (
                 patch("iostestagents.device.bridge.TESTBRIDGE_PROJECT", tmp_path / "TestBridge.xcodeproj"),

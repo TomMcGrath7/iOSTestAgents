@@ -16,6 +16,16 @@ logger = get_logger(__name__)
 
 BRIDGE_PORT = 8615
 TESTBRIDGE_PROJECT = Path(__file__).resolve().parent.parent.parent.parent / "testbridge" / "TestBridge.xcodeproj"
+# Where the port file goes. Fixed, not $TMPDIR: the Swift runner
+# (TestBridgeUITests.swift) reads exactly /tmp/testbridge_<UDID>.port. A
+# module constant so tests can point it at a temp dir instead of the
+# machine's real /tmp, which a sandboxed test run may not write to.
+PORT_FILE_DIR = Path("/tmp")
+
+
+def port_file_path(udid: str) -> Path:
+    """The file TestBridge reads its port from, for this simulator."""
+    return PORT_FILE_DIR / f"testbridge_{udid}.port"
 
 
 class BridgeError(DeviceError):
@@ -107,7 +117,7 @@ class BridgeDevice:
         # Write port file so the TestBridge Swift code can find its assigned port.
         # The simulator sets SIMULATOR_UDID in every app's environment, so the
         # test runner reads /tmp/testbridge_<UDID>.port to discover its port.
-        self._port_file = Path(f"/tmp/testbridge_{self.udid}.port")
+        self._port_file = port_file_path(self.udid)
         self._port_file.write_text(str(self.port))
 
         cmd = [

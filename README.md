@@ -298,6 +298,9 @@ src/iostestagents/
 ## Development
 
 ```bash
+# Install the dev tools (pytest, ruff, mypy) once
+uv sync --extra dev
+
 # Run tests
 uv run pytest
 

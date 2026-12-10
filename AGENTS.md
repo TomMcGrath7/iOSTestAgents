@@ -136,6 +136,10 @@ To cut a release:
    `tests/test_version.py` compares `__version__` to the newest tag, so a tag cut
    before the bump fails the suite on the next run rather than silently shipping.
 
+The release PR is titled `chore(release): X.Y.Z` unless it also carries the change, which is
+the usual case here (step 1 puts the bump in the same commit as the change). Then its normal
+`feat`/`fix` title stands, with the version in the body.
+
 ## Conventions
 - Python 3.11+ with type hints
 - `uv` for deps (`uv sync`, `uv add`, `uv run`)
@@ -143,3 +147,8 @@ To cut a release:
 - `typer` for CLI
 - Agent code uses `DeviceBackend` protocol — never imports a specific backend directly
 - `ThreadPoolExecutor` for multi-device orchestration
+- PR titles, and the squash commit each becomes: `type(scope): what changed, in plain words`.
+  Types: feat, fix, docs, refactor, test, perf, chore, ci, build, revert; `!` after the type or
+  scope marks a breaking change. Scope is optional, one word for the area (`billing`, `ingest`).
+  After the colon, a sentence a reader understands without opening the diff, never "fix: updates"
+  or a list of files. A pure version-bump or release PR is `chore(release): X.Y.Z`.
